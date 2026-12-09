@@ -16,12 +16,13 @@ namespace Rynix_Compiler
         {
             InitializeComponent();
         }
-        
+
         private void button1_Click(object sender, EventArgs e)
         {
             textBox2.Clear();
             treeView1.Nodes.Clear();
             dataGridView1.Rows.Clear();
+            dataGridView2.Rows.Clear();
             Rynix_Compiler.TokenStream.Clear();
             Errors.Error_List.Clear();
 
@@ -30,6 +31,8 @@ namespace Rynix_Compiler
             PrintTokens();
             treeView1.Nodes.Add(Parser.PrintParseTree(Rynix_Compiler.treeroot));
             PrintErrors();
+            treeView1.ExpandAll();
+            PrintSymbolTable();
         }
         void PrintTokens()
         {
@@ -38,12 +41,20 @@ namespace Rynix_Compiler
                dataGridView1.Rows.Add(Rynix_Compiler.Rynix_Scanner.Tokens.ElementAt(i).lex, Rynix_Compiler.Rynix_Scanner.Tokens.ElementAt(i).token_type);
             }
         }
+        void PrintSymbolTable()
+        {
+            for (int i = 0; i < Rynix_Compiler.semantic.symbolTable.Symbols.Count; i++)
+            {
+                dataGridView2.Rows.Add(Rynix_Compiler.semantic.symbolTable.Symbols.ElementAt(i).Name, Rynix_Compiler.semantic.symbolTable.Symbols.ElementAt(i).Type, Rynix_Compiler.semantic.symbolTable.Symbols.ElementAt(i).Kind, Rynix_Compiler.semantic.symbolTable.Symbols.ElementAt(i).Scope);
+            }
+        }
 
         void PrintErrors()
         {
             for(int i=0; i<Errors.Error_List.Count; i++)
             {
                 textBox2.Text += Errors.Error_List[i];
+                textBox2.Text += Environment.NewLine;
             }
         }
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -59,11 +70,8 @@ namespace Rynix_Compiler
             dataGridView1.Rows.Clear();
             treeView1.Nodes.Clear();
             Errors.Error_List.Clear();
+            dataGridView2.Rows.Clear();
         }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
+        
     }
 }

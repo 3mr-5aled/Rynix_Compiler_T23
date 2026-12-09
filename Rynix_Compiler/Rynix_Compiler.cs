@@ -9,9 +9,14 @@ namespace Rynix_Compiler
     public static class Rynix_Compiler
     {
         public static Scanner Rynix_Scanner = new Scanner();
-        public static Parser Rynix_Parser = new Parser();
         public static List<Token> TokenStream = new List<Token>();
+
+        public static Parser Rynix_Parser = new Parser();
         public static Node treeroot;
+
+        public static SemanticAnalyzer semantic = new SemanticAnalyzer();
+        public static SymbolTable symbolTable = new SymbolTable();
+
 
         public static void Start_Compiling(string SourceCode) //character by character
         {
@@ -20,6 +25,10 @@ namespace Rynix_Compiler
             //Parser
             Rynix_Parser.StartParsing(TokenStream);
             treeroot = Rynix_Parser.root;
+
+            semantic.StartSemanticAnalysis(Rynix_Parser.root);
+            symbolTable = semantic.symbolTable;
+
         } 
     }
 }
