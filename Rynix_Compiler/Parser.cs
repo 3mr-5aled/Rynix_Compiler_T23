@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -12,19 +12,27 @@ namespace Rynix_Compiler
     public class Node
     {
         public List<Node> Children = new List<Node>();
-        
+
         public string Name;
+        public string lexeme;
         public Node(string N)
         {
             this.Name = N;
         }
+
+        public Node(string N, string L)
+        {
+            this.Name = N;
+            this.lexeme = L;
+        }
+
     }
     public class Parser
     {
         int InputPointer = 0;
         List<Token> TokenStream;
         public  Node root;
-        
+
         public Node StartParsing(List<Token> TokenStream)
         {
             this.InputPointer = 0;
@@ -34,7 +42,6 @@ namespace Rynix_Compiler
             return root;
         }
 
-        //Program → Declarations
         Node Program()
         {
             Node program = new Node("Program");
@@ -46,11 +53,10 @@ namespace Rynix_Compiler
             else if(Errors.Error_List.Count == 0)
             {
                 MessageBox.Show("Success");
-            } 
+            }
             return program;
         }
 
-        // Declarations → ClassDecl Declarations | Statement Declarations | fun DeclTail
         Node Declarations()
         {
             Node decls = new Node("Declarations");
@@ -85,7 +91,6 @@ namespace Rynix_Compiler
             return decls;
         }
 
-        // AssignValue → input ( ) | Expression
         Node AssignValue()
         {
             Node assignValue = new Node("AssignValue");
@@ -102,7 +107,6 @@ namespace Rynix_Compiler
             return assignValue;
         }
 
-        // DeclTail → main ( ) : Void Block | identifier ( Parameters ) : ReturnType Block Declarations
         Node DeclTail()
         {
             Node declTail = new Node("DeclTail");
@@ -129,7 +133,6 @@ namespace Rynix_Compiler
             return declTail;
         }
 
-        // VarDecl → var identifier VarDeclTail | val identifier : Datatype = AssignValue
         Node VarDecl()
         {
             Node varDecl = new Node("VarDecl");
@@ -151,7 +154,6 @@ namespace Rynix_Compiler
             return varDecl;
         }
 
-        // VarDeclTail → : Datatype VarInit | = AssignValue
         Node VarDeclTail()
         {
             Node varDeclTail = new Node("VarDeclTail");
@@ -169,7 +171,6 @@ namespace Rynix_Compiler
             return varDeclTail;
         }
 
-        // VarInit → = AssignValue | ε
         Node VarInit()
         {
             Node varInit = new Node("VarInit");
@@ -182,7 +183,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        // Datatype → Int | Float | String | Bool | Char | Array < Datatype > | identifier
         Node Datatype()
         {
             Node dataType = new Node("Datatype");
@@ -210,7 +210,6 @@ namespace Rynix_Compiler
             return dataType;
         }
 
-        // ReturnType → Datatype | Void
         Node ReturnType()
         {
             Node returnType = new Node("ReturnType");
@@ -225,7 +224,6 @@ namespace Rynix_Compiler
             return returnType;
         }
 
-        // Parameters → Parameter Parameters' | ε
         Node Parameters()
         {
             Node parameters = new Node("Parameters");
@@ -238,7 +236,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //Parameters' → , Parameter Parameters' | ε
         Node ParametersPrime()
         {
             Node parametersPrime = new Node("Parameters'");
@@ -252,7 +249,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //Parameter → identifier : Datatype
         Node Parameter()
         {
             Node parameter = new Node("Parameter");
@@ -262,7 +258,6 @@ namespace Rynix_Compiler
             return parameter;
         }
 
-        // ClassDecl → class identifier { ClassMembers }
         Node ClassDecl()
         {
             Node classDecl = new Node("ClassDecl");
@@ -274,7 +269,6 @@ namespace Rynix_Compiler
             return classDecl;
         }
 
-        // ClassMembers → ClassMember ClassMembers'
         Node ClassMembers()
         {
             Node classMembers = new Node("ClassMembers");
@@ -282,7 +276,7 @@ namespace Rynix_Compiler
             classMembers.Children.Add(ClassMembersPrime());
             return classMembers;
         }
-        //ClassMembers' → ClassMember ClassMembers' | ε
+
         Node ClassMembersPrime()
         {
             Node classMembersPrime = new Node("ClassMembers'");
@@ -299,7 +293,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        // ClassMember → VarDecl | FunctionDecl | Constructor
         Node ClassMember()
         {
             Node classMember = new Node("ClassMember");
@@ -321,7 +314,6 @@ namespace Rynix_Compiler
             return classMember;
         }
 
-        //FunctionDecl → fun identifier ( Parameters ) : ReturnType Block
         Node FunctionDecl()
         {
             Node functionDecl = new Node("FunctionDecl");
@@ -335,7 +327,7 @@ namespace Rynix_Compiler
             functionDecl.Children.Add(Block());
             return functionDecl;
         }
-        //Constructor → init ( Parameters ) Block
+
         Node Constructor()
         {
             Node constructor = new Node("Constructor");
@@ -347,7 +339,6 @@ namespace Rynix_Compiler
             return constructor;
         }
 
-        // Block → { Statements }
         Node Block()
         {
             Node block = new Node("Block");
@@ -357,7 +348,6 @@ namespace Rynix_Compiler
             return block;
         }
 
-        // isStatementStart?
         bool IsStatementStart(Token_Class t)
         {
             return t == Token_Class.Var || t == Token_Class.Val || t == Token_Class.Identifier ||
@@ -366,7 +356,6 @@ namespace Rynix_Compiler
                    t == Token_Class.Continue || t == Token_Class.Input;
         }
 
-        //Statements  → Statement Statements' | ε
         Node Statements()
         {
             Node statements = new Node("Statements");
@@ -379,7 +368,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //Statements' → Statement Statements' | ε
         Node StatementsPrime()
         {
             Node statementsPrime = new Node("Statements'");
@@ -392,7 +380,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //Statement   → VarDecl | identifier LValueChain | IfStatement | WhileStatement | ForStatement | ReturnStatement | PrintStatement | BreakStatement | ContinueStatement | InputStatement
         Node Statement()
         {
             Node statement = new Node("Statement");
@@ -426,7 +413,6 @@ namespace Rynix_Compiler
             return statement;
         }
 
-        // LValueChain → . identifier LValueChain | [ Expression ] LValueChain | = AssignValue | ( ArgList ) CallChain
         Node LValueChain()
         {
             Node lValueChain = new Node("LValueChain");
@@ -467,7 +453,6 @@ namespace Rynix_Compiler
             return lValueChain;
         }
 
-        //CallChain   → . identifier LValueChain| [Expression] LValueChain| (ArgList ) CallChain| ε
         Node CallChain()
         {
             Node callChain = new Node("CallChain");
@@ -499,7 +484,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //BreakStatement    → break
         Node BreakStatement()
         {
             Node breakStatement = new Node("BreakStatement");
@@ -511,7 +495,6 @@ namespace Rynix_Compiler
             return breakStatement;
         }
 
-        //ContinueStatement → continue
         Node ContinueStatement()
         {
             Node continueStatement = new Node("ContinueStatement");
@@ -523,7 +506,6 @@ namespace Rynix_Compiler
             return continueStatement;
         }
 
-        //InputStatement → input ( )
         Node InputStatement()
         {
             Node inputStatement = new Node("InputStatement");
@@ -537,7 +519,6 @@ namespace Rynix_Compiler
             return inputStatement;
         }
 
-        //IfStatement  → if Condition Block IfStatement'
         Node IfStatement()
         {
             Node ifStatement = new Node("IfStatement");
@@ -548,7 +529,6 @@ namespace Rynix_Compiler
             return ifStatement;
         }
 
-        //IfStatement' → else Block | ε
         Node IfStatementPrime()
         {
             Node ifStatementPrime = new Node("IfStatement'");
@@ -561,7 +541,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //WhileStatement → while Condition Block
         Node WhileStatement()
         {
             Node whileStatement = new Node("WhileStatement");
@@ -571,7 +550,6 @@ namespace Rynix_Compiler
             return whileStatement;
         }
 
-        //ForStatement→ for identifier in ForIterable Block
         Node ForStatement()
         {
             Node forStatement = new Node("ForStatement");
@@ -583,7 +561,6 @@ namespace Rynix_Compiler
             return forStatement;
         }
 
-        //ForIterable → Expression RangeExpression
         Node ForIterable()
         {
             Node forIterable = new Node("ForIterable");
@@ -592,7 +569,6 @@ namespace Rynix_Compiler
             return forIterable;
         }
 
-        //RangeExpression   → .. Expression | ε
         Node RangeExpression()
         {
             Node rangeExpression = new Node("RangeExpression");
@@ -605,7 +581,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //ReturnStatement → return Expression
         Node ReturnStatement()
         {
             Node returnStatement = new Node("ReturnStatement");
@@ -614,7 +589,6 @@ namespace Rynix_Compiler
             return returnStatement;
         }
 
-        //PrintStatement → print ( Expression )
         Node PrintStatement()
         {
             Node printStatement = new Node("PrintStatement");
@@ -625,7 +599,6 @@ namespace Rynix_Compiler
             return printStatement;
         }
 
-        //Condition → Expression RelClause
         Node Condition()
         {
             Node condition = new Node("Condition");
@@ -634,7 +607,6 @@ namespace Rynix_Compiler
             return condition;
         }
 
-        //RelClause → RelOp Expression | ε
         Node RelClause()
         {
             Node relClause = new Node("RelClause");
@@ -653,7 +625,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //RelOp → == | != | > | < | >= | <=
         Node RelOp()
         {
             Node relOp = new Node("RelOp");
@@ -675,7 +646,6 @@ namespace Rynix_Compiler
             return relOp;
         }
 
-        //Expression → Term Exp
         Node Expression()
         {
             Node expression = new Node("Expression");
@@ -684,7 +654,6 @@ namespace Rynix_Compiler
             return expression;
         }
 
-        //Exp → AddOp Term Exp | ε
         Node Exp()
         {
             Node exp = new Node("Exp");
@@ -702,7 +671,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        // AddOp → + | -
         Node AddOp()
         {
             Node addOp = new Node("AddOp");
@@ -722,7 +690,6 @@ namespace Rynix_Compiler
             return addOp;
         }
 
-        //Term → Factor Ter
         Node Term()
         {
             Node term = new Node("Term");
@@ -731,7 +698,6 @@ namespace Rynix_Compiler
             return term;
         }
 
-        //Ter  → MultOp Factor Ter | ε
         Node Ter()
         {
             Node ter = new Node("Ter");
@@ -749,7 +715,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //MultOp → * | / | %
         Node MultOp()
         {
             Node multOp = new Node("MultOp");
@@ -769,7 +734,6 @@ namespace Rynix_Compiler
             return multOp;
         }
 
-        //Factor     → Literal| - Number| identifier FactorTail| new identifier(ArgList )| (Expression) | [Elements]
         Node Factor()
         {
             Node factor = new Node("Factor");
@@ -821,7 +785,6 @@ namespace Rynix_Compiler
             return factor;
         }
 
-        // Literal → integer_literal | float_literal | StringLiteral | CharLiteral | true | false | null
         Node Literal()
         {
             Node literal = new Node("Literal");
@@ -843,7 +806,6 @@ namespace Rynix_Compiler
             return literal;
         }
 
-        // Number → integer_literal | float_literal
         Node Number()
         {
             Node number = new Node("Number");
@@ -863,7 +825,6 @@ namespace Rynix_Compiler
             return number;
         }
 
-        //FactorTail → LValue' CallClause
         Node FactorTail()
         {
             Node factorTail = new Node("FactorTail");
@@ -872,7 +833,6 @@ namespace Rynix_Compiler
             return factorTail;
         }
 
-        //LValue  → identifier LValue'
         Node LValue()
         {
             Node lValue = new Node("LValue");
@@ -881,7 +841,6 @@ namespace Rynix_Compiler
             return lValue;
         }
 
-        //LValue' → . identifier LValue'| [Expression] LValue'| ε
         Node LValuePrime()
         {
             Node lvPrime = new Node("LValue'");
@@ -906,7 +865,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        // CallClause → ( ArgList ) | ε
         Node CallClause()
         {
             Node callClause = new Node("CallClause");
@@ -920,7 +878,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //Elements → Expression Elem | ε
         Node Elements()
         {
             Node elements = new Node("Elements");
@@ -933,7 +890,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //Elem → , Expression Elem | ε
         Node Elem()
         {
             Node elem = new Node("Elem");
@@ -947,7 +903,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //ArgList → Arguments | ε
         Node ArgList()
         {
             Node argList = new Node("ArgList");
@@ -959,7 +914,6 @@ namespace Rynix_Compiler
             return null;
         }
 
-        //Arguments → Expression Arg
         Node Arguments()
         {
             Node arguments = new Node("Arguments");
@@ -968,7 +922,6 @@ namespace Rynix_Compiler
             return arguments;
         }
 
-        //Arg → , Expression Arg | ε
         Node Arg()
         {
             Node arg = new Node("Arg");
@@ -989,9 +942,8 @@ namespace Rynix_Compiler
             {
                 if (ExpectedToken == TokenStream[InputPointer].token_type)
                 {
+                    Node newNode = new Node(ExpectedToken.ToString(), TokenStream[InputPointer].lex);
                     InputPointer++;
-                    Node newNode = new Node(ExpectedToken.ToString());
-
                     return newNode;
 
                 }
